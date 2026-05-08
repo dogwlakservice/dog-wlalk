@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jordan's Dog Walk Services</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        #app-container { background: white; width: 90%; max-width: 400px; padding: 25px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+        h2 { color: #2c3e50; margin-bottom: 20px; }
+        .step { display: none; }
+        .active { display: block; }
+        .option-btn { display: block; width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #3498db; background: white; color: #3498db; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .option-btn:hover { background: #3498db; color: white; }
+        input { width: 100%; padding: 12px; margin: 15px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .total-box { font-size: 24px; font-weight: bold; color: #27ae60; margin: 20px 0; }
+        .finish-btn { background: #27ae60; color: white; border: none; border-radius: 10px; padding: 15px 30px; font-size: 18px; cursor: pointer; width: 100%; }
+        .footer-text { font-size: 12px; color: #7f8c8d; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <h2>Jordan's Dog Walk</h2>
+
+    <div id="step1" class="step active">
+        <p>What is the size of the dog?</p>
+        <button class="option-btn" onclick="setStep1('Small', 5)">Small ($5)</button>
+        <button class="option-btn" onclick="setStep1('Medium', 10)">Medium ($10)</button>
+        <button class="option-btn" onclick="setStep1('Large', 15)">Large ($15)</button>
+    </div>
+
+    <div id="step2" class="step">
+        <p>How many dogs?</p>
+        <button class="option-btn" onclick="setStep2(1, 5)">1 Dog (+$5)</button>
+        <button class="option-btn" onclick="setStep2(2, 10)">2 Dogs (+$10)</button>
+        <button class="option-btn" onclick="setStep2(3, 15)">3 Dogs (+$15)</button>
+    </div>
+
+    <div id="step3" class="step">
+        <p>How long is the walk?</p>
+        <button class="option-btn" onclick="setStep3(10, 5)">10 Mins ($5)</button>
+        <button class="option-btn" onclick="setStep3(25, 15)">25 Mins ($15)</button>
+        <button class="option-btn" onclick="setStep3(30, 25)">30 Mins ($25)</button>
+        <button class="option-btn" onclick="setStep3(45, 30)">45 Mins ($30)</button>
+        <button class="option-btn" onclick="setStep3(60, 50)">60 Mins ($50)</button>
+    </div>
+
+    <div id="step4" class="step">
+        <p>Your Total Cost:</p>
+        <div class="total-box" id="displayTotal">$0</div>
+        <input type="tel" id="phoneNumber" placeholder="Enter Phone Number" required>
+        <p class="footer-text">I'll get to you as soon as I can from Jordan's dog walking services.</p>
+        <button class="finish-btn" onclick="finishOrder()">FINISH</button>
+    </div>
+</div>
+
+<script>
+    let orderData = { size: "", count: 0, duration: 0, totalPrice: 0 };
+
+    function nextStep(current, next) {
+        document.getElementById('step' + current).classList.remove('active');
+        document.getElementById('step' + next).classList.add('active');
+    }
+
+    function setStep1(size, price) {
+        orderData.size = size;
+        orderData.totalPrice += price;
+        nextStep(1, 2);
+    }
+
+    function setStep2(count, price) {
+        orderData.count = count;
+        orderData.totalPrice += price;
+        nextStep(2, 3);
+    }
+
+    function setStep3(mins, price) {
+        orderData.duration = mins;
+        orderData.totalPrice += price;
+        document.getElementById('displayTotal').innerText = "$" + orderData.totalPrice;
+        nextStep(3, 4);
+    }
+
+    function finishOrder() {
+        const phone = document.getElementById('phoneNumber').value;
+        if (!phone) { alert("Please enter your phone number!"); return; }
+
+        const webhookURL = "https://discord.com/api/webhooks/1502143029044051978/9M7hiUBgkH9pxmpCQsjdXFNx9pEoWCYx8N0NxEPvYMeB3TCMmvCQhLSGLx3PVhxNErrk";
+        
+        const message = {
+            content: " NEW DOG WALK ORDER!",
+            embeds: [{
+                title: "Order Details",
+                color: 5814783,
+                fields: [
+                    { name: "Dog Size", value: orderData.size, inline: true },
+                    { name: "Dog Count", value: orderData.count.toString(), inline: true },
+                    { name: "Duration", value: orderData.duration + " mins", inline: true },
+                    { name: "Total Price", value: "$" + orderData.totalPrice, inline: true },
+                    { name: "Phone Number", value: phone }
+                ]
+            }]
+        };
+
+        fetch(webhookURL, {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(message)
+        }).then(() => {
+            alert("Order Sent! Redirecting to Discord...");
+            window.location.href = "https://discord.com"; 
+        });
+    }
+</script>
+
+</body>
+</html>
